@@ -187,6 +187,20 @@
   border-top: 1px solid var(--border);
 }
 
+.cart__subtotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.cart__subtotal strong {
+  color: var(--text);
+  font: 700 20px "Space Grotesk";
+}
+
 .cart__clear {
   min-height: 44px;
   width: 100%;
@@ -203,6 +217,24 @@
   color: var(--accent);
 }
 
+.cart__checkout {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  font: 500 14px "Space Grotesk";
+  border: 1px solid var(--border);
+  box-shadow: 1px 2px 10px -2px rgba(0, 0, 0, 0.048);
+  border-color: transparent;
+  background: var(--accent-grad);
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.cart__checkout:hover {
+  filter: brightness(1.05);
+}
+
 .cart__empty {
   display: flex;
   flex: 1;
@@ -214,7 +246,7 @@
   text-align: center;
 }
 
-.cart__empty > span {
+.cart__empty>span {
   display: grid;
   place-items: center;
   width: 68px;

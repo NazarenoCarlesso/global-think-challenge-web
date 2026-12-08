@@ -2,7 +2,7 @@
 
 import { createContext, ReactNode, useCallback, useMemo, useReducer, useState } from "react";
 import { PRODUCTS_INITIAL_STATE } from "@/constants";
-import { Product, ProductContextType } from "@/interfaces";
+import { Product, ProductContextType, ProductSortOption } from "@/interfaces";
 import { productsReducer } from "./productsReducer";
 import { createProductsActions } from "./productsActions";
 import { useProductFilters, useProductsCatalog, useStorePersistence } from "@/hooks";
@@ -22,7 +22,10 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
   const actions = useMemo(() => createProductsActions(dispatch), [dispatch]);
 
   const [productsLoaded, setProductsLoaded] = useState(false);
+  const [sortBy, setSortBy] = useState<ProductSortOption>("relevance");
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
   const markProductsLoaded = useCallback(() => setProductsLoaded(true), []);
+  const toggleOnlyFavorites = useCallback(() => setOnlyFavorites((prev) => !prev), []);
 
   const {
     isCartOpen,
@@ -45,8 +48,14 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
     prevPage: regressPage,
     changeSearchTerm,
     selectCategory,
-    clearFilters,
+    clearFilters: clearUrlFilters,
   } = useProductFilters();
+
+  const clearFilters = useCallback(() => {
+    clearUrlFilters();
+    setSortBy("relevance");
+    setOnlyFavorites(false);
+  }, [clearUrlFilters]);
 
   const {
     categories,
@@ -117,6 +126,20 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
     notifyCartCleared();
   };
 
+  const displayedProducts = useMemo(() => {
+    const base = onlyFavorites
+      ? state.products.filter((product) => state.favorites.includes(product.id))
+      : state.products;
+
+    if (sortBy === "relevance") return base;
+
+    return [...base].sort((a, b) => {
+      if (sortBy === "price-asc") return a.precio - b.precio;
+      if (sortBy === "price-desc") return b.precio - a.precio;
+      return b.rating - a.rating;
+    });
+  }, [state.products, state.favorites, onlyFavorites, sortBy]);
+
   return (
     <ProductsContext.Provider
       value={{
@@ -135,14 +158,18 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
         nextPage,
         prevPage,
         error,
-        filteredResults: state.products,
-        resultsCount: totalProducts,
+        filteredResults: displayedProducts,
+        resultsCount: onlyFavorites ? displayedProducts.length : totalProducts,
         addToCart,
         decreaseFromCart,
         clearCart,
         isCartOpen,
         toggleCart,
         removeFromCart,
+        sortBy,
+        setSortBy,
+        onlyFavorites,
+        toggleOnlyFavorites,
       }}
     >
       {children}

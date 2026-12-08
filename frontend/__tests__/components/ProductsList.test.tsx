@@ -21,14 +21,6 @@ jest.mock('@/components/ProductsEmpty', () => ({
   ),
 }));
 
-// Mock del hook useRouter de Next.js
-const mockPush = jest.fn();
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-  }),
-}));
-
 // Mock del componente Image de Next.js para evitar errores de renderizado
 jest.mock('next/image', () => ({
   __esModule: true,
@@ -239,8 +231,8 @@ describe('ProductsList', () => {
     expect(notFavoriteButton.querySelector("svg")).toHaveAttribute("fill", "none");
   });
 
-  // Test 4: Simula el clic en el título de un producto
-  it('should call router.push when a product title is clicked', () => {
+  // Test 4: Verifica que el título del producto sea un enlace al detalle
+  it('should render a link to the product detail page', () => {
     const mockContext: ProductContextType = {
       products: [],
       cart: [],
@@ -277,10 +269,8 @@ describe('ProductsList', () => {
       </ProductsContext.Provider>
     );
 
-    const productTitle = screen.getByText('Producto 1');
-    fireEvent.click(productTitle);
-
-    expect(mockPush).toHaveBeenCalledWith('/detail/1');
+    const productLink = screen.getByRole('link', { name: 'Producto 1' });
+    expect(productLink).toHaveAttribute('href', '/detail/1');
   });
 
   it("should request the previous page when the previous button is clicked", () => {

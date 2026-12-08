@@ -4,6 +4,12 @@ import { ProductsContext } from "@/context/ProductsContext";
 import { ProductContextType } from "@/interfaces";
 import { Cart } from "@/components/Cart";
 
+const mockPush = jest.fn();
+
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mockPush }),
+}));
+
 const renderCart = (overrides: Partial<ProductContextType> = {}) => {
   const context = { ...DEFAULT_CONTEXT_VALUE, ...overrides };
   return render(
@@ -37,8 +43,9 @@ describe("Cart", () => {
     renderCart({ cart: [product], isCartOpen: true, clearCart, toggleCart });
 
     expect(screen.getByLabelText("Carrito de compras")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Carrito (1)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Carrito (2)" })).toBeInTheDocument();
     expect(screen.getByText("Auriculares")).toBeInTheDocument();
+    expect(screen.getByText("$500.00")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Vaciar carrito" }));
     fireEvent.click(screen.getByRole("button", { name: "Cerrar carrito" }));

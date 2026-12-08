@@ -1,11 +1,12 @@
 "use client"
 import { useEffect, useRef } from "react"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { motion } from "motion/react"
 import { ProductsLoading } from "@/components/ProductsLoading"
 import { ProductsEmpty } from "@/components/ProductsEmpty"
 import { useProductsContext } from "@/hooks/useProductsContext"
+import { formatCurrency } from "@/utils"
 
 export const ProductsList = () => {
   const {
@@ -21,7 +22,6 @@ export const ProductsList = () => {
     nextPage,
     prevPage,
   } = useProductsContext();
-  const router = useRouter();
   const hasPlayedInitialListAnimation = useRef(false);
   const shouldAnimateInitialList = hasLoadedProducts && !hasPlayedInitialListAnimation.current;
 
@@ -80,13 +80,12 @@ export const ProductsList = () => {
                       )}
                       <span className="tile__tag">{product.categoria}</span>
                     </div>
-                    <button
+                    <Link
                       className="card__title"
-                      type="button"
-                      onClick={() => router.push(`/detail/${product.id}`)}
+                      href={`/detail/${product.id}`}
                     >
                       {product.titulo}
-                    </button>
+                    </Link>
                     <p className="card__rating" aria-label={`Calificación ${product.rating} de 5`}>
                       ⭐ {product.rating}
                     </p>
@@ -95,7 +94,7 @@ export const ProductsList = () => {
                     </p>
                     <div className="card__row">
                       <span className="card__price">
-                        ${product.precio}
+                        {formatCurrency(product.precio)}
                       </span>
                       <motion.button
                         onClick={() => handleFavButton(product.id)}

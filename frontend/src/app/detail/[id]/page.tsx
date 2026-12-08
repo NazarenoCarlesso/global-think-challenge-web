@@ -1,17 +1,43 @@
-"use client"
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Cart, ProductDetail, Header } from "@/components";
-import React from "react";
+import { getProductById } from "@/services/products";
 
-export default function Detail({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = React.use(params);
+interface DetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: DetailPageProps): Promise<Metadata> {
+  const { id } = await params;
+  const product = await getProductById(id).catch(() => null);
+
+  if (!product) {
+    return {
+      title: "Producto no encontrado | Global Think Store",
+    };
+  }
+
+  return {
+    title: `${product.titulo} | Global Think Store`,
+    description: product.descripcion,
+  };
+}
+
+export default async function Detail({ params }: DetailPageProps) {
+  const { id } = await params;
+  const product = await getProductById(id);
+
+  if (!product) {
+    notFound();
+  }
 
   return (
     <div className="page">
       <main className="store-main">
         <Header />
-        <ProductDetail id={id} />
+        <ProductDetail product={product} />
         <Cart />
       </main>
     </div>
-  )
+  );
 }

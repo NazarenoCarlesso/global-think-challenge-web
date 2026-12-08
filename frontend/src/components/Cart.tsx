@@ -3,9 +3,19 @@ import { AnimatePresence, motion } from "motion/react";
 import "./Cart.css";
 import { CartItem } from "./CartItem";
 import { useProductsContext } from "@/hooks/useProductsContext";
+import { formatCurrency } from "@/utils";
+import { useRouter } from "next/navigation";
 
 export const Cart = () => {
+  const router = useRouter();
   const { cart, clearCart, isCartOpen, toggleCart } = useProductsContext();
+  const totalUnits = cart.reduce((total, item) => total + item.quantity, 0);
+  const subtotal = cart.reduce((total, item) => total + item.precio * item.quantity, 0);
+
+  const handleCheckout = () => {
+    toggleCart();
+    router.push("/checkout");
+  };
 
   return (
     <AnimatePresence>
@@ -21,7 +31,7 @@ export const Cart = () => {
           <header className="cart__header">
             <div>
               <span className="cart__eyebrow">Tu selección</span>
-              <h2>Carrito <span>({cart.length})</span></h2>
+              <h2>Carrito <span>({totalUnits})</span></h2>
             </div>
             <motion.button
               className="cart__close"
@@ -41,6 +51,21 @@ export const Cart = () => {
                 {cart.map(item => <CartItem key={item.id} {...item} />)}
               </ul>
               <footer className="cart__footer">
+                <div className="cart__subtotal">
+                  <span>Subtotal</span>
+                  <strong>{formatCurrency(subtotal)}</strong>
+                </div>
+                <motion.button
+                  className="cart__checkout"
+                  type="button"
+                  disabled={cart.length === 0}
+                  onClick={handleCheckout}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.16 }}
+                >
+                  Proceder al pago
+                </motion.button>
                 <motion.button
                   className="cart__clear"
                   type="button"

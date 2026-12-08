@@ -42,5 +42,9 @@ export const DEFAULT_CONTEXT_VALUE: ProductContextType = {
   clearCart: () => { },
   toggleCart: () => { },
   isCartOpen: false,
-  removeFromCart: () => { }
+  removeFromCart: () => { },
+  sortBy: "relevance",
+  setSortBy: () => { },
+  onlyFavorites: false,
+  toggleOnlyFavorites: () => { }
 };

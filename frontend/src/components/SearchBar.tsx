@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { useProductsContext } from "@/hooks/useProductsContext";
+import { ProductSortOption } from "@/interfaces";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -14,6 +15,10 @@ export const SearchBar = () => {
     categoryFilter,
     resultsCount,
     error,
+    sortBy = "relevance",
+    setSortBy,
+    onlyFavorites = false,
+    toggleOnlyFavorites,
   } = useProductsContext();
   const [searchValue, setSearchValue] = useState(filter ?? "");
 
@@ -114,6 +119,29 @@ export const SearchBar = () => {
             {resultsCount} productos
           </motion.span>
         </p>
+        {toggleOnlyFavorites && (
+          <button
+            type="button"
+            className={`chip chip--favorites${onlyFavorites ? " chip--active" : ""}`}
+            aria-pressed={onlyFavorites}
+            onClick={toggleOnlyFavorites}
+          >
+            ♥ Favoritos
+          </button>
+        )}
+        {setSortBy && (
+          <select
+            className="sort-select"
+            aria-label="Ordenar productos"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as ProductSortOption)}
+          >
+            <option value="relevance">Relevancia</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+            <option value="rating-desc">Mejor calificación</option>
+          </select>
+        )}
         <label className="search">
           <span aria-hidden="true">🔎</span>
           <input

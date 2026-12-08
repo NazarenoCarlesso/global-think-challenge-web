@@ -1,3 +1,5 @@
+export type ProductSortOption = "relevance" | "price-asc" | "price-desc" | "rating-desc";
+
 export interface Product {
   id: number
   titulo: string
@@ -54,6 +56,10 @@ export interface ProductContextType extends ProductsState {
   toggleCart: () => void
   isCartOpen: boolean
   removeFromCart: (id: number) => void
+  sortBy?: ProductSortOption
+  setSortBy?: (sort: ProductSortOption) => void
+  onlyFavorites?: boolean
+  toggleOnlyFavorites?: () => void
 };
 
 export interface ProductsActions {

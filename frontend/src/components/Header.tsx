@@ -43,6 +43,7 @@ const CartButton = ({ cartCount, onClick }: CartButtonProps) => (
 
 export const Header = () => {
   const { toggleCart, cart, clearFilters } = useProductsContext();
+  const totalCartUnits = cart.reduce((total, item) => total + item.quantity, 0);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [isCompactHeaderVisible, setIsCompactHeaderVisible] = useState(false);
 
@@ -105,7 +106,7 @@ export const Header = () => {
               🌙
             </motion.button>
           </div>
-          <CartButton cartCount={cart.length} onClick={toggleCart} />
+          <CartButton cartCount={totalCartUnits} onClick={toggleCart} />
         </div>
       </motion.header>
       <AnimatePresence>
@@ -122,7 +123,7 @@ export const Header = () => {
             <Link className="logo" href="/" onClick={clearFilters}>
               Global Think <span>Store</span>
             </Link>
-            <CartButton cartCount={cart.length} onClick={toggleCart} />
+            <CartButton cartCount={totalCartUnits} onClick={toggleCart} />
           </motion.div>
         )}
       </AnimatePresence>

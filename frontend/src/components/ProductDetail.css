@@ -205,6 +205,23 @@
   color: var(--accent);
   font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.product-benefit__detail::-webkit-details-marker {
+  display: none;
+}
+
+.product-benefit__details[open] .product-benefit__detail {
+  margin-bottom: 6px;
+}
+
+.product-benefit__extra {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
 }
 
 .product-summary__actions {

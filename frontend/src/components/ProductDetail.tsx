@@ -1,66 +1,19 @@
 "use client"
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import "./ProductDetail.css";
 import { useRouter } from "next/navigation";
 import { useProductsContext } from "@/hooks/useProductsContext";
-import { getProductById } from "@/services/products";
 import { Product } from "@/interfaces";
+import { formatCurrency } from "@/utils";
 
-interface ProductDetailProps { id: string }
+interface ProductDetailProps {
+  product: Product;
+}
 
-export const ProductDetail = ({ id }: ProductDetailProps) => {
+export const ProductDetail = ({ product }: ProductDetailProps) => {
   const { addToCart } = useProductsContext();
   const router = useRouter();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setProduct(null);
-    setLoading(true);
-    setError(null);
-
-    getProductById(id)
-      .then((loadedProduct) => {
-        if (active) setProduct(loadedProduct);
-      })
-      .catch((loadError: unknown) => {
-        if (!active) return;
-        setError(loadError instanceof Error ? loadError.message : "No se pudo cargar el producto.");
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [id]);
-
-  if (loading) {
-    return <section className="product-detail-state" role="status">Cargando producto...</section>;
-  }
-
-  if (error) {
-    return (
-      <section className="product-detail-state" role="alert">
-        <p>No se pudo cargar el producto: {error}</p>
-        <button className="return" type="button" onClick={() => router.push("/")}>Volver</button>
-      </section>
-    );
-  }
-
-  if (!product) {
-    return (
-      <section className="product-detail-state" role="status">
-        <p>No se encontró el producto solicitado.</p>
-        <button className="return" type="button" onClick={() => router.push("/")}>Volver</button>
-      </section>
-    );
-  }
 
   return (
     <motion.div
@@ -109,7 +62,7 @@ export const ProductDetail = ({ id }: ProductDetailProps) => {
         </div>
         <div className="product-summary__price">
           <span>Precio</span>
-          <strong>$ {product.precio}</strong>
+          <strong>{formatCurrency(product.precio)}</strong>
         </div>
         <div className="product-benefits">
           <section className="product-benefit">
@@ -117,7 +70,12 @@ export const ProductDetail = ({ id }: ProductDetailProps) => {
             <div>
               <h2>Medios de pago</h2>
               <p>Consultá las opciones disponibles para tu compra.</p>
-              <span className="product-benefit__detail">Ver los medios de pago</span>
+              <details className="product-benefit__details">
+                <summary className="product-benefit__detail">Ver los medios de pago</summary>
+                <p className="product-benefit__extra">
+                  Aceptamos tarjetas de crédito y débito (Visa, Mastercard, Amex), Mercado Pago y transferencia bancaria.
+                </p>
+              </details>
             </div>
           </section>
           <section className="product-benefit">
@@ -125,7 +83,12 @@ export const ProductDetail = ({ id }: ProductDetailProps) => {
             <div>
               <h2>Entrega</h2>
               <p className="product-benefit__highlight">Llega gratis hoy</p>
-              <span className="product-benefit__detail">Más formas de entrega</span>
+              <details className="product-benefit__details">
+                <summary className="product-benefit__detail">Más formas de entrega</summary>
+                <p className="product-benefit__extra">
+                  Envío estándar sin cargo a todo el país en 24 a 72 hs hábiles, con seguimiento online.
+                </p>
+              </details>
             </div>
           </section>
           <section className="product-benefit">
@@ -133,15 +96,30 @@ export const ProductDetail = ({ id }: ProductDetailProps) => {
             <div>
               <h2>Devolución gratis</h2>
               <p>Tenés 30 días desde que lo recibís.</p>
-              <span className="product-benefit__detail">Conocer más</span>
+              <details className="product-benefit__details">
+                <summary className="product-benefit__detail">Conocer más</summary>
+                <p className="product-benefit__extra">
+                  Podés devolver el producto en su empaque original sin costo y recibir el reintegro completo.
+                </p>
+              </details>
             </div>
           </section>
         </div>
         <footer className="product-summary__actions">
-          <motion.button className='purchase' onClick={() => addToCart(product)} whileTap={{ scale: 0.97 }}>
+          <motion.button
+            className='purchase'
+            onClick={() => addToCart(product)}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.16 }}>
             Comprar
           </motion.button>
-          <motion.button className='return' onClick={() => router.push('/')} whileTap={{ scale: 0.97 }}>
+          <motion.button
+            className='return'
+            onClick={() => router.push('/')}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ duration: 0.16 }}>
             Volver
           </motion.button>
         </footer>
