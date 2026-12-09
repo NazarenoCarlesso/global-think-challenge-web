@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { DEFAULT_CONTEXT_VALUE } from "@/constants";
 import { ProductsContext } from "@/context/ProductsContext";
 import { ProductContextType } from "@/interfaces";
-import { Cart } from "@/components/Cart";
+import { Cart } from "@/components/cart/Cart";
 
 const mockPush = jest.fn();
 
@@ -51,5 +51,15 @@ describe("Cart", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cerrar carrito" }));
     expect(clearCart).toHaveBeenCalledTimes(1);
     expect(toggleCart).toHaveBeenCalledTimes(1);
+  });
+
+  it("closes the cart when clicking the backdrop or pressing Escape", () => {
+    const toggleCart = jest.fn();
+    renderCart({ isCartOpen: true, toggleCart });
+
+    fireEvent.click(screen.getByTestId("cart-backdrop"));
+    fireEvent.keyDown(window, { key: "Escape" });
+
+    expect(toggleCart).toHaveBeenCalledTimes(2);
   });
 });

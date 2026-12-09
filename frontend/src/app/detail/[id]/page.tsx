@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Cart, ProductDetail, Header } from "@/components";
-import { getProductById } from "@/services/products";
+import { ProductDetail } from "@/components";
+import { getProductById } from "@/services";
 
 interface DetailPageProps {
   params: Promise<{ id: string }>;
@@ -31,13 +31,5 @@ export default async function Detail({ params }: DetailPageProps) {
     notFound();
   }
 
-  return (
-    <div className="page">
-      <main className="store-main">
-        <Header />
-        <ProductDetail product={product} />
-        <Cart />
-      </main>
-    </div>
-  );
+  return <ProductDetail product={product} />;
 }

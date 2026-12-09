@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ProductsEmpty } from "@/components/ProductsEmpty";
+import { ProductsEmpty } from "@/components/products/ProductsEmpty";
 
 describe("ProductsEmpty", () => {
   it("explains that no products match the current filters", () => {

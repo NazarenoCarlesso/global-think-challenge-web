@@ -3,7 +3,7 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import "./ProductDetail.css";
 import { useRouter } from "next/navigation";
-import { useProductsContext } from "@/hooks/useProductsContext";
+import { useProductsContext } from "@/hooks";
 import { Product } from "@/interfaces";
 import { formatCurrency } from "@/utils";
 

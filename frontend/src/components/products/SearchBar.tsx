@@ -1,8 +1,9 @@
 "use client"
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { useProductsContext } from "@/hooks/useProductsContext";
+import { useProductsContext } from "@/hooks";
 import { ProductSortOption } from "@/interfaces";
+import "./Catalog.css";
 
 const SEARCH_DEBOUNCE_MS = 300;
 

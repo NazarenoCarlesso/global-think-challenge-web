@@ -8,11 +8,11 @@ import { ProductsList } from '@/components';
 
 // Mock del componente ProductsLoading y ProductsEmpty
 // Esto evita que React Testing Library intente renderizar esos componentes de forma real
-jest.mock('@/components/ProductsLoading', () => ({
+jest.mock('@/components/products/ProductsLoading', () => ({
   ProductsLoading: () => <div>Cargando productos...</div>,
 }));
 
-jest.mock('@/components/ProductsEmpty', () => ({
+jest.mock('@/components/products/ProductsEmpty', () => ({
   ProductsEmpty: ({ onClear }: { onClear: () => void }) => (
     <div>
       No hay productos para mostrar.

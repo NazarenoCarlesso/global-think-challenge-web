@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ProductsContext } from "@/context/ProductsContext";
 import { ProductContextType } from "@/interfaces";
-import { SearchBar } from "@/components/SearchBar";
+import { SearchBar } from "@/components/products/SearchBar";
 
 describe("SearchBar", () => {
   it("filters by the selected category and provides an all-categories option", () => {

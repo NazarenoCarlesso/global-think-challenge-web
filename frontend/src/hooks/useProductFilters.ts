@@ -26,7 +26,7 @@ export const useProductFilters = () => {
   }, []);
 
   useEffect(() => {
-    if (!filtersReady) return;
+    if (!filtersReady || (pathname && pathname !== "/")) return;
 
     syncUrlWithFilters({
       search: filter,

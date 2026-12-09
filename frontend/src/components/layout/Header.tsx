@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { useProductsContext } from "@/hooks/useProductsContext";
+import { useProductsContext } from "@/hooks";
 
 const THEME_STORAGE_KEY = "global-think-theme";
 const COMPACT_HEADER_SCROLL_THRESHOLD = 180;

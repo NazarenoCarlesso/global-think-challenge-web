@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { DEFAULT_CONTEXT_VALUE } from "@/constants";
 import { ProductsContext } from "@/context/ProductsContext";
 import { Product } from "@/interfaces";
-import { ProductDetail } from "@/components/ProductDetail";
+import { ProductDetail } from "@/components/products/ProductDetail";
 
 const mockPush = jest.fn();
 

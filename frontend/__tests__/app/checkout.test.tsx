@@ -93,4 +93,17 @@ describe("Checkout page", () => {
     expect(screen.getByText("ana@correo.com")).toBeInTheDocument();
     expect(clearCart).toHaveBeenCalledTimes(1);
   });
+
+  it("auto-formats card number and expiry date inputs", () => {
+    renderCheckout({ cart: sampleCart });
+
+    const cardInput = screen.getByLabelText("Número de tarjeta");
+    const expiryInput = screen.getByLabelText("Vencimiento");
+
+    fireEvent.change(cardInput, { target: { value: "4111222233334444" } });
+    fireEvent.change(expiryInput, { target: { value: "1228" } });
+
+    expect(cardInput).toHaveValue("4111 2222 3333 4444");
+    expect(expiryInput).toHaveValue("12 / 28");
+  });
 });

@@ -76,7 +76,7 @@
 
 .checkout__section-title {
   margin: 0 0 18px;
-  font: 700 18px "Bricolage Grotesque";
+  font: 700 18px var(--font-bricolage);
   color: var(--text);
 }
 
@@ -120,7 +120,7 @@
   border-radius: 12px;
   background: var(--input-bg);
   color: var(--text);
-  font: 400 14px "Space Grotesk";
+  font: 400 14px var(--font-space-grotesk);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -303,7 +303,7 @@
   border-radius: 12px;
   background: var(--seg-bg);
   color: var(--text);
-  font: 600 13px "Space Grotesk";
+  font: 600 13px var(--font-space-grotesk);
   cursor: pointer;
 }
 
@@ -359,7 +359,7 @@
 }
 
 .checkout__totals-grand strong {
-  font: 800 28px "Space Grotesk";
+  font: 800 28px var(--font-space-grotesk);
   color: var(--text);
 }
 
@@ -370,7 +370,7 @@
   border-radius: 14px;
   background: var(--accent-grad);
   color: #fff;
-  font: 700 15px "Space Grotesk";
+  font: 700 15px var(--font-space-grotesk);
   cursor: pointer;
   box-shadow: 0 10px 26px -10px rgba(249, 115, 22, 0.75);
   transition: filter 160ms ease, transform 160ms ease;
@@ -414,7 +414,7 @@
 
 .checkout-state h2 {
   margin: 0 0 8px;
-  font: 700 26px "Bricolage Grotesque";
+  font: 700 26px var(--font-bricolage);
 }
 
 .checkout-state p {
@@ -446,7 +446,7 @@
   border-radius: 14px;
   background: var(--accent-grad);
   color: #fff;
-  font: 700 14px "Space Grotesk";
+  font: 700 14px var(--font-space-grotesk);
   text-decoration: none;
 }
 

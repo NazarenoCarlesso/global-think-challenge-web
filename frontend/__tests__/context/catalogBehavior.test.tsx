@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ProductsProvider } from "@/context/ProductsContext";
 import { useProductsContext } from "@/hooks/useProductsContext";
-import { ProductsList } from "@/components/ProductsList";
-import { SearchBar } from "@/components/SearchBar";
+import { ProductsList } from "@/components/products/ProductsList";
+import { SearchBar } from "@/components/products/SearchBar";
 import { Product } from "@/interfaces";
 import { getCategories, getProducts, GetProductsOptions } from "@/services/products";
 
@@ -148,6 +148,7 @@ describe("Catalog sorting, favorites filter, and route-gated persistence", () =>
 
   it("skips catalog fetches on /checkout and still persists clearCart to localStorage", async () => {
     mockPathname = "/checkout";
+    window.history.replaceState({}, "", "/checkout");
     window.localStorage.setItem(
       "global-think-store",
       JSON.stringify({
@@ -168,6 +169,8 @@ describe("Catalog sorting, favorites filter, and route-gated persistence", () =>
 
     expect(mockGetProducts).not.toHaveBeenCalled();
     expect(mockGetCategories).not.toHaveBeenCalled();
+    expect(window.location.pathname).toBe("/checkout");
+    expect(window.location.search).toBe("");
 
     fireEvent.click(screen.getByRole("button", { name: "Vaciar" }));
 

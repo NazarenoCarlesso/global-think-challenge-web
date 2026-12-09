@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { CartItem as CartItemProps } from "@/interfaces";
-import { useProductsContext } from "@/hooks/useProductsContext";
+import { useProductsContext } from "@/hooks";
 import { formatCurrency } from "@/utils";
 
 export const CartItem = (item: CartItemProps) => {

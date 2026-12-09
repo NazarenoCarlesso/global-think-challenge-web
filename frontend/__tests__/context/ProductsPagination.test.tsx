@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ProductsProvider } from "@/context/ProductsContext";
-import { ProductsList } from "@/components/ProductsList";
-import { SearchBar } from "@/components/SearchBar";
+import { ProductsList } from "@/components/products/ProductsList";
+import { SearchBar } from "@/components/products/SearchBar";
 import { Product } from "@/interfaces";
 import { getCategories, getProducts } from "@/services/products";
 
