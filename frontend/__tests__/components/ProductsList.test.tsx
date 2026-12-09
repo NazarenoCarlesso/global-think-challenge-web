@@ -8,25 +8,17 @@ import { ProductsList } from '@/components';
 
 // Mock del componente ProductsLoading y ProductsEmpty
 // Esto evita que React Testing Library intente renderizar esos componentes de forma real
-jest.mock('@/components/ProductsLoading', () => ({
+jest.mock('@/components/products/ProductsLoading', () => ({
   ProductsLoading: () => <div>Cargando productos...</div>,
 }));
 
-jest.mock('@/components/ProductsEmpty', () => ({
+jest.mock('@/components/products/ProductsEmpty', () => ({
   ProductsEmpty: ({ onClear }: { onClear: () => void }) => (
     <div>
       No hay productos para mostrar.
       <button type="button" onClick={onClear}>Borrar búsqueda y filtros</button>
     </div>
   ),
-}));
-
-// Mock del hook useRouter de Next.js
-const mockPush = jest.fn();
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-  }),
 }));
 
 // Mock del componente Image de Next.js para evitar errores de renderizado
@@ -68,7 +60,6 @@ describe('ProductsList', () => {
     const mockContext: ProductContextType = {
       products: [],
       cart: [],
-      filteredResults: [],
       loading: true,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -86,7 +77,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -110,7 +100,6 @@ describe('ProductsList', () => {
     const mockContext: ProductContextType = {
       products: [],
       cart: [],
-      filteredResults: [],
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -128,7 +117,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -152,7 +140,6 @@ describe('ProductsList', () => {
     const mockContext: ProductContextType = {
       products: [],
       cart: [],
-      filteredResults: [],
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -169,7 +156,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: "Fallo de red",
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -191,9 +177,8 @@ describe('ProductsList', () => {
   // Test 3: Renderiza la lista de productos correctamente
   it('should render the list of products correctly', () => {
     const mockContext: ProductContextType = {
-      products: [],
+      products: mockProducts,
       cart: [],
-      filteredResults: mockProducts,
       loading: false,
       favorites: [1], // Simula un producto favorito
       toggleFavorite: jest.fn(),
@@ -211,7 +196,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -239,12 +223,11 @@ describe('ProductsList', () => {
     expect(notFavoriteButton.querySelector("svg")).toHaveAttribute("fill", "none");
   });
 
-  // Test 4: Simula el clic en el título de un producto
-  it('should call router.push when a product title is clicked', () => {
+  // Test 4: Verifica que el título del producto sea un enlace al detalle
+  it('should render a link to the product detail page', () => {
     const mockContext: ProductContextType = {
-      products: [],
+      products: mockProducts,
       cart: [],
-      filteredResults: mockProducts,
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -262,7 +245,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -277,18 +259,15 @@ describe('ProductsList', () => {
       </ProductsContext.Provider>
     );
 
-    const productTitle = screen.getByText('Producto 1');
-    fireEvent.click(productTitle);
-
-    expect(mockPush).toHaveBeenCalledWith('/detail/1');
+    const productLink = screen.getByRole('link', { name: 'Producto 1' });
+    expect(productLink).toHaveAttribute('href', '/detail/1');
   });
 
   it("should request the previous page when the previous button is clicked", () => {
     const prevPage = jest.fn();
     const mockContext: ProductContextType = {
-      products: [],
+      products: mockProducts,
       cart: [],
-      filteredResults: mockProducts,
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -305,7 +284,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage,
       error: null,
-      resultsCount: 20,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -329,9 +307,8 @@ describe('ProductsList', () => {
   it('should call toggleFavorite with the correct product ID when favorite button is clicked', () => {
     const mockToggleFavorite = jest.fn();
     const mockContext: ProductContextType = {
-      products: [],
+      products: mockProducts,
       cart: [],
-      filteredResults: mockProducts,
       loading: false,
       favorites: [],
       toggleFavorite: mockToggleFavorite,
@@ -349,7 +326,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),

@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { CartItem as CartItemProps } from "@/interfaces";
-import { useProductsContext } from "@/hooks/useProductsContext";
+import { useProductsContext } from "@/hooks";
+import { formatCurrency } from "@/utils";
 
 export const CartItem = (item: CartItemProps) => {
   const { addToCart, decreaseFromCart, removeFromCart } = useProductsContext();
@@ -20,7 +21,7 @@ export const CartItem = (item: CartItemProps) => {
         <div className="cart-item__heading">
           <div>
             <p className="cart-title">{item.titulo}</p>
-            <p className="cart-price">${item.precio}</p>
+            <p className="cart-price">{formatCurrency(item.precio)}</p>
           </div>
           <motion.button
             className="cart-item__remove"

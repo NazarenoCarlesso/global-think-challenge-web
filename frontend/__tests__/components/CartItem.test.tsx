@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { DEFAULT_CONTEXT_VALUE } from "@/constants";
 import { ProductsContext } from "@/context/ProductsContext";
 import { ProductContextType } from "@/interfaces";
-import { CartItem } from "@/components/CartItem";
+import { CartItem } from "@/components/cart/CartItem";
 
 jest.mock("next/image", () => ({
   __esModule: true,

@@ -23,6 +23,9 @@ button {
 }
 
 input {
-  appearance: none;
   font: inherit;
+}
+
+input:not([type="radio"]):not([type="checkbox"]) {
+  appearance: none;
 }

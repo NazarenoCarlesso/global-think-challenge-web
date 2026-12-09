@@ -147,19 +147,19 @@ describe("favorite and cart persistence", () => {
     fireEvent.click(screen.getByRole("button", { name: "Toggle favorite" }));
     expect(showToast.info).toHaveBeenCalledWith(
       "Producto quitado de favoritos",
-      { duration: 2500, position: "top-right" }
+      { duration: 2000, position: "top-right" }
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Toggle favorite" }));
     expect(showToast.success).toHaveBeenCalledWith(
       "Producto agregado a favoritos",
-      { duration: 2500, position: "top-right" }
+      { duration: 2000, position: "top-right" }
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Add product" }));
     expect(showToast.success).toHaveBeenCalledWith(
       "Producto agregado al carrito",
-      { duration: 2500, position: "top-right" }
+      { duration: 2000, position: "top-right" }
     );
   });
 
@@ -198,14 +198,14 @@ describe("favorite and cart persistence", () => {
     await waitFor(() => expect(screen.getByTestId("cart")).toHaveTextContent("1:1"));
     expect(showToast.info).toHaveBeenCalledWith(
       "Se quitó una unidad de Producto persistido",
-      { duration: 2500, position: "top-right" }
+      { duration: 2000, position: "top-right" }
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Decrease product" }));
     await waitFor(() => expect(screen.getByTestId("cart")).toHaveTextContent(""));
-    expect(showToast.success).toHaveBeenCalledWith(
+    expect(showToast.info).toHaveBeenCalledWith(
       "Producto persistido eliminado del carrito",
-      { duration: 2500, position: "top-right" }
+      { duration: 2000, position: "top-right" }
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Decrease missing product" }));
@@ -234,9 +234,9 @@ describe("favorite and cart persistence", () => {
       expect(JSON.parse(window.localStorage.getItem("global-think-store") ?? "{}").cart)
         .toEqual([{ ...anotherProduct, quantity: 1 }]);
     });
-    expect(showToast.success).toHaveBeenCalledWith(
+    expect(showToast.info).toHaveBeenCalledWith(
       "Producto persistido eliminado del carrito",
-      { duration: 2500, position: "top-right" }
+      { duration: 2000, position: "top-right" }
     );
   });
 
@@ -254,15 +254,15 @@ describe("favorite and cart persistence", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear cart" }));
 
     await waitFor(() => expect(screen.getByTestId("cart")).toHaveTextContent(""));
-    expect(showToast.success).toHaveBeenCalledTimes(1);
-    expect(showToast.success).toHaveBeenCalledWith(
+    expect(showToast.info).toHaveBeenCalledTimes(1);
+    expect(showToast.info).toHaveBeenCalledWith(
       "Carrito vaciado",
-      { duration: 2500, position: "top-right" }
+      { duration: 2000, position: "top-right" }
     );
-    expect(showToast.info).not.toHaveBeenCalled();
+    expect(showToast.success).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Clear cart" }));
-    expect(showToast.success).toHaveBeenCalledTimes(1);
+    expect(showToast.info).toHaveBeenCalledTimes(1);
   });
 
   it("keeps an intentionally empty saved favorites list instead of reseeding API favorites", async () => {

@@ -37,7 +37,6 @@ export const productsActions = {
   }),
   clearCart: (): ProductsAction => ({
     type: "CLEAR_CART",
-    payload: undefined,
   }),
 };
 

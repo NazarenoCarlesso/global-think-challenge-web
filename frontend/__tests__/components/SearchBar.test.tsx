@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ProductsContext } from "@/context/ProductsContext";
 import { ProductContextType } from "@/interfaces";
-import { SearchBar } from "@/components/SearchBar";
+import { SearchBar } from "@/components/products/SearchBar";
 
 describe("SearchBar", () => {
   it("filters by the selected category and provides an all-categories option", () => {
@@ -9,7 +9,6 @@ describe("SearchBar", () => {
     const context: ProductContextType = {
       products: [],
       cart: [],
-      filteredResults: [],
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -26,7 +25,6 @@ describe("SearchBar", () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 2,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -60,7 +58,6 @@ describe("SearchBar", () => {
     const context: ProductContextType = {
       products: [],
       cart: [],
-      filteredResults: [],
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -77,7 +74,6 @@ describe("SearchBar", () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),

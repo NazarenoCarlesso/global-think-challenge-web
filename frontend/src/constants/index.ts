@@ -35,12 +35,14 @@ export const DEFAULT_CONTEXT_VALUE: ProductContextType = {
   nextPage: () => { },
   prevPage: () => { },
   error: null,
-  filteredResults: [],
-  resultsCount: 0,
   addToCart: () => { },
   decreaseFromCart: () => { },
   clearCart: () => { },
   toggleCart: () => { },
   isCartOpen: false,
-  removeFromCart: () => { }
+  removeFromCart: () => { },
+  sortBy: "relevance",
+  setSortBy: () => { },
+  onlyFavorites: false,
+  toggleOnlyFavorites: () => { }
 };

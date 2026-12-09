@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ProductsProvider } from "@/context/ProductsContext";
-import { ProductsList } from "@/components/ProductsList";
-import { SearchBar } from "@/components/SearchBar";
+import { ProductsList } from "@/components/products/ProductsList";
+import { SearchBar } from "@/components/products/SearchBar";
 import { Product } from "@/interfaces";
 import { getCategories, getProducts } from "@/services/products";
 
@@ -107,7 +107,7 @@ describe("Products pagination and filters", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
 
-    expect(await screen.findByRole("button", { name: "Producto 9" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Producto 9" })).toBeInTheDocument();
     expect(screen.getByText("Página 2 de 4")).toBeInTheDocument();
     expect(screen.getByText("25 productos")).toBeInTheDocument();
     expect(mockGetProducts).toHaveBeenLastCalledWith(2, 8, undefined, undefined);
@@ -119,7 +119,7 @@ describe("Products pagination and filters", () => {
 
     await renderStore();
 
-    expect(await screen.findByRole("button", { name: "Producto 9" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Producto 9" })).toBeInTheDocument();
     expect(screen.getByText("Página 2 de 4")).toBeInTheDocument();
     expect(mockGetProducts).toHaveBeenLastCalledWith(2, 8, undefined, undefined);
     expect(new URLSearchParams(window.location.search).get("campaign")).toBe("summer");
@@ -130,10 +130,10 @@ describe("Products pagination and filters", () => {
     await renderStore();
 
     fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
-    expect(await screen.findByRole("button", { name: "Producto 9" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Producto 9" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
 
-    expect(await screen.findByRole("button", { name: "Apple iPhone" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Apple iPhone" })).toBeInTheDocument();
     expect(screen.getByText("Página 1 de 4")).toBeInTheDocument();
     expect(mockGetProducts).toHaveBeenLastCalledWith(1, 8, undefined, undefined);
     expect(new URLSearchParams(window.location.search).has("page")).toBe(false);
@@ -144,7 +144,7 @@ describe("Products pagination and filters", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Accesorios" }));
 
-    expect(await screen.findByRole("button", { name: "Apple Watch" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Apple Watch" })).toBeInTheDocument();
     expect(screen.getByText("9 productos")).toBeInTheDocument();
     expect(screen.getByText("Página 1 de 2")).toBeInTheDocument();
     expect(mockGetProducts).toHaveBeenLastCalledWith(1, 8, undefined, "Accesorios");
@@ -164,7 +164,7 @@ describe("Products pagination and filters", () => {
       </ProductsProvider>
     );
 
-    expect(await screen.findByRole("button", { name: "Sony Camera" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Sony Camera" })).toBeInTheDocument();
     expect(screen.getByRole("searchbox", { name: "Buscar productos" })).toHaveValue("Sony");
     expect(screen.getByRole("button", { name: "Electrónica" })).toHaveAttribute("aria-pressed", "true");
     expect(mockGetProducts).toHaveBeenLastCalledWith(1, 8, "Sony", "Electrónica");
@@ -188,10 +188,10 @@ describe("Products pagination and filters", () => {
     await waitFor(() => {
       expect(mockGetProducts).toHaveBeenLastCalledWith(1, 8, "Sony", undefined);
     });
-    expect(await screen.findByRole("button", { name: "Sony Camera" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Sony Camera" })).toBeInTheDocument();
     expect(screen.getByText("1 productos")).toBeInTheDocument();
     expect(new URLSearchParams(window.location.search).get("search")).toBe("Sony");
-    expect(screen.queryByRole("button", { name: "Producto 9" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Producto 9" })).not.toBeInTheDocument();
   });
 
   it("keeps the search input focused and preserves its value while results load", async () => {
@@ -217,7 +217,7 @@ describe("Products pagination and filters", () => {
     expect(input).toBeInTheDocument();
     expect(input).toHaveFocus();
     expect(input).toHaveValue("Sony");
-    expect(screen.getByRole("button", { name: "Apple iPhone" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Apple iPhone" })).toBeInTheDocument();
     expect(screen.getByRole("list")).toBeInTheDocument();
     expect(document.querySelector(".animated-bg")).not.toBeInTheDocument();
 
@@ -225,7 +225,7 @@ describe("Products pagination and filters", () => {
       resolveSearch?.(await mockPaginatedApi(1, 8, "Sony"));
     });
 
-    expect(await screen.findByRole("button", { name: "Sony Camera" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Sony Camera" })).toBeInTheDocument();
     expect(input).toHaveValue("Sony");
   });
 
@@ -233,7 +233,7 @@ describe("Products pagination and filters", () => {
     await renderStore();
 
     fireEvent.click(screen.getByRole("button", { name: "Accesorios" }));
-    await screen.findByRole("button", { name: "Apple Watch" });
+    await screen.findByRole("link", { name: "Apple Watch" });
     fireEvent.change(screen.getByRole("searchbox", { name: "Buscar productos" }), {
       target: { value: "Apple" },
     });
@@ -241,16 +241,16 @@ describe("Products pagination and filters", () => {
     await waitFor(() => {
       expect(mockGetProducts).toHaveBeenLastCalledWith(1, 8, "Apple", "Accesorios");
     });
-    expect(await screen.findByRole("button", { name: "Apple Headphones" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Apple Headphones" })).toBeInTheDocument();
     expect(screen.getByText("2 productos")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Apple MacBook" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Apple MacBook" })).not.toBeInTheDocument();
   });
 
   it("returns to page one when a filter changes", async () => {
     await renderStore();
 
     fireEvent.click(screen.getByRole("button", { name: "Siguiente" }));
-    await screen.findByRole("button", { name: "Producto 9" });
+    await screen.findByRole("link", { name: "Producto 9" });
     fireEvent.click(screen.getByRole("button", { name: "Electrónica" }));
 
     await waitFor(() => {

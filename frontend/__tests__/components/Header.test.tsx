@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { Header } from "@/components/Header";
+import { Header } from "@/components/layout/Header";
 import { useProductsContext } from "@/hooks/useProductsContext";
 
 jest.mock("@/hooks/useProductsContext", () => ({

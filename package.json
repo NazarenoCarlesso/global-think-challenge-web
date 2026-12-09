@@ -1,0 +1,19 @@
+{
+  "name": "global-think-store",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "build": "npm run build:backend && npm run build:frontend",
+    "test:frontend": "npm --prefix frontend test -- --runInBand",
+    "test:backend": "npm --prefix backend test -- --runInBand",
+    "test": "npm run test:backend && npm run test:frontend",
+    "lint:frontend": "npm --prefix frontend run lint",
+    "typecheck:frontend": "npm --prefix frontend exec tsc -- --noEmit",
+    "typecheck:backend": "npm --prefix backend exec tsc -- --noEmit",
+    "typecheck": "npm run typecheck:backend && npm run typecheck:frontend"
+  }
+}

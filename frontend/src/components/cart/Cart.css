@@ -1,3 +1,11 @@
+.cart-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+}
+
 .cart {
   z-index: 10;
   flex-direction: column;
@@ -35,12 +43,12 @@
 
 .cart__header h2 {
   margin-top: 3px;
-  font: 700 26px "Bricolage Grotesque";
+  font: 700 26px var(--font-bricolage);
 }
 
 .cart__header h2 span {
   color: var(--muted);
-  font: 500 15px "Space Grotesk";
+  font: 500 15px var(--font-space-grotesk);
 }
 
 .cart__close {
@@ -123,6 +131,7 @@
   line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .cart-item .cart-price {
@@ -187,6 +196,20 @@
   border-top: 1px solid var(--border);
 }
 
+.cart__subtotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.cart__subtotal strong {
+  color: var(--text);
+  font: 700 20px var(--font-space-grotesk);
+}
+
 .cart__clear {
   min-height: 44px;
   width: 100%;
@@ -194,13 +217,29 @@
   border-radius: 13px;
   background: var(--input-bg);
   color: var(--muted);
-  font: 500 14px "Space Grotesk";
+  font: 500 14px var(--font-space-grotesk);
 }
 
 .cart__clear:hover {
   border-color: var(--accent);
   background: var(--seg-bg);
   color: var(--accent);
+}
+
+.cart__checkout {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font: 500 14px var(--font-space-grotesk);
+  box-shadow: 1px 2px 10px -2px rgba(0, 0, 0, 0.048);
+  background: var(--accent-grad);
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.cart__checkout:hover {
+  filter: brightness(1.05);
 }
 
 .cart__empty {
@@ -214,7 +253,7 @@
   text-align: center;
 }
 
-.cart__empty > span {
+.cart__empty>span {
   display: grid;
   place-items: center;
   width: 68px;
@@ -226,7 +265,7 @@
 }
 
 .cart__empty h3 {
-  font: 700 20px "Bricolage Grotesque";
+  font: 700 20px var(--font-bricolage);
 }
 
 .cart__empty p {
@@ -235,7 +274,15 @@
 }
 
 @media (max-width: 520px) {
-  .cart {
+  .cart-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.cart {
     padding: 18px;
     width: min(420px, 94vw);
   }

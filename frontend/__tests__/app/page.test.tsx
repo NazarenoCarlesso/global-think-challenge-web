@@ -2,23 +2,23 @@ import Home from '@/app/page';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 
-jest.mock('@/components/Cart', () => ({
+jest.mock('@/components/cart/Cart', () => ({
   Cart: () => <aside>esto es un carrito</aside>,
 }));
 
-jest.mock('@/components/Header', () => ({
+jest.mock('@/components/layout/Header', () => ({
   Header: () => <header>esto es un header</header>,
 }));
 
-jest.mock('@/components/Title', () => ({
+jest.mock('@/components/layout/Title', () => ({
   Title: () => <h1>esto es un titulo</h1>,
 }));
 
-jest.mock('@/components/ProductsList', () => ({
+jest.mock('@/components/products/ProductsList', () => ({
   ProductsList: () => <></>,
 }));
 
-jest.mock('@/components/SearchBar', () => ({
+jest.mock('@/components/products/SearchBar', () => ({
   SearchBar: () => <></>,
 }));
 

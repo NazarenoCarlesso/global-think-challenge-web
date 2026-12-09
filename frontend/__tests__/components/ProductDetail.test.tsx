@@ -1,13 +1,8 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { DEFAULT_CONTEXT_VALUE } from "@/constants";
 import { ProductsContext } from "@/context/ProductsContext";
 import { Product } from "@/interfaces";
-import { getProductById } from "@/services/products";
-import { ProductDetail } from "@/components/ProductDetail";
-
-jest.mock("@/services/products", () => ({
-  getProductById: jest.fn(),
-}));
+import { ProductDetail } from "@/components/products/ProductDetail";
 
 const mockPush = jest.fn();
 
@@ -34,138 +29,50 @@ const product: Product = {
   categoria: "Electrónica",
 };
 
-const getProductByIdMock = jest.mocked(getProductById);
-
 describe("ProductDetail", () => {
   beforeEach(() => {
-    getProductByIdMock.mockReset();
     mockPush.mockReset();
   });
 
-  it("loads the product by URL ID even when the products context is empty", async () => {
-    getProductByIdMock.mockResolvedValue(product);
+  it("renders the product details received from the server", () => {
     render(
       <ProductsContext.Provider value={{ ...DEFAULT_CONTEXT_VALUE, products: [] }}>
-        <ProductDetail id="9" />
+        <ProductDetail product={product} />
       </ProductsContext.Provider>
     );
 
-    expect(screen.getByRole("status")).toHaveTextContent("Cargando producto...");
-    expect(await screen.findByRole("heading", { name: "Sony Cámara" })).toBeInTheDocument();
-    expect(getProductByIdMock).toHaveBeenCalledWith("9");
+    expect(screen.getByRole("heading", { name: "Sony Cámara" })).toBeInTheDocument();
+    expect(screen.getByText("Descripción de la cámara")).toBeInTheDocument();
+    expect(screen.getByText("$90.00")).toBeInTheDocument();
   });
 
-  it("shows a not-found state when the ID does not match a product", async () => {
-    getProductByIdMock.mockResolvedValue(null);
+  it("renders the product image when the product has an image URL", () => {
     render(
       <ProductsContext.Provider value={DEFAULT_CONTEXT_VALUE}>
-        <ProductDetail id="999" />
+        <ProductDetail product={{ ...product, imagen: "/camera.jpg" }} />
       </ProductsContext.Provider>
     );
 
-    await waitFor(() => {
-      expect(screen.getByRole("status")).toHaveTextContent("No se encontró el producto solicitado.");
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "Volver" }));
-    expect(mockPush).toHaveBeenCalledWith("/");
-  });
-
-  it("shows a load error and returns to the listing", async () => {
-    getProductByIdMock.mockRejectedValue(new Error("Servicio no disponible"));
-    render(
-      <ProductsContext.Provider value={DEFAULT_CONTEXT_VALUE}>
-        <ProductDetail id="9" />
-      </ProductsContext.Provider>
-    );
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "No se pudo cargar el producto: Servicio no disponible"
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Volver" }));
-    expect(mockPush).toHaveBeenCalledWith("/");
-  });
-
-  it("uses a fallback message when loading rejects with a non-Error value", async () => {
-    getProductByIdMock.mockRejectedValue("unexpected failure");
-    render(
-      <ProductsContext.Provider value={DEFAULT_CONTEXT_VALUE}>
-        <ProductDetail id="9" />
-      </ProductsContext.Provider>
-    );
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "No se pudo cargar el producto: No se pudo cargar el producto."
-    );
-  });
-
-  it("renders the product image when the product has an image URL", async () => {
-    getProductByIdMock.mockResolvedValue({ ...product, imagen: "/camera.jpg" });
-    render(
-      <ProductsContext.Provider value={DEFAULT_CONTEXT_VALUE}>
-        <ProductDetail id="9" />
-      </ProductsContext.Provider>
-    );
-
-    expect(await screen.findByRole("img", { name: "Sony Cámara" })).toHaveAttribute(
+    expect(screen.getByRole("img", { name: "Sony Cámara" })).toHaveAttribute(
       "src",
       "/camera.jpg"
     );
   });
 
-  it("does not update state when the product request resolves after unmount", async () => {
-    let resolveProduct: ((value: Product | null) => void) | undefined;
-    getProductByIdMock.mockReturnValue(
-      new Promise((resolve) => {
-        resolveProduct = resolve;
-      })
-    );
-    const { unmount } = render(
-      <ProductsContext.Provider value={DEFAULT_CONTEXT_VALUE}>
-        <ProductDetail id="9" />
-      </ProductsContext.Provider>
-    );
-
-    unmount();
-    await resolveProduct?.(product);
-  });
-
-  it("ignores a product request error that arrives after unmount", async () => {
-    let rejectRequest: ((reason?: unknown) => void) | undefined;
-    getProductByIdMock.mockReturnValue(
-      new Promise((_, reject) => {
-        rejectRequest = reject;
-      })
-    );
-    const { unmount } = render(
-      <ProductsContext.Provider value={DEFAULT_CONTEXT_VALUE}>
-        <ProductDetail id="9" />
-      </ProductsContext.Provider>
-    );
-
-    unmount();
-    await act(async () => {
-      rejectRequest?.(new Error("late failure"));
-      await Promise.resolve();
-    });
-  });
-
-  it("adds the loaded product to the cart when buying", async () => {
+  it("adds the product to the cart when buying", () => {
     const addToCart = jest.fn();
-    getProductByIdMock.mockResolvedValue(product);
     render(
       <ProductsContext.Provider value={{ ...DEFAULT_CONTEXT_VALUE, addToCart }}>
-        <ProductDetail id="9" />
+        <ProductDetail product={product} />
       </ProductsContext.Provider>
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Comprar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Comprar" }));
 
     expect(addToCart).toHaveBeenCalledWith(product);
   });
 
-  it("returns to the listing without clearing its filters", async () => {
-    getProductByIdMock.mockResolvedValue(product);
+  it("returns to the listing without clearing its filters", () => {
     const clearFilters = jest.fn();
     render(
       <ProductsContext.Provider
@@ -177,11 +84,11 @@ describe("ProductDetail", () => {
           clearFilters,
         }}
       >
-        <ProductDetail id="9" />
+        <ProductDetail product={product} />
       </ProductsContext.Provider>
     );
 
-    fireEvent.click(await screen.findByRole("button", { name: "Volver" }));
+    fireEvent.click(screen.getByRole("button", { name: "Volver" }));
 
     expect(mockPush).toHaveBeenCalledWith("/");
     expect(clearFilters).not.toHaveBeenCalled();

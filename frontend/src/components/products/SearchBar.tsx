@@ -1,7 +1,9 @@
 "use client"
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { useProductsContext } from "@/hooks/useProductsContext";
+import { useProductsContext } from "@/hooks";
+import { ProductSortOption } from "@/interfaces";
+import "./Catalog.css";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -12,8 +14,12 @@ export const SearchBar = () => {
     changeSearchTerm,
     selectCategory,
     categoryFilter,
-    resultsCount,
+    totalProducts,
     error,
+    sortBy = "relevance",
+    setSortBy,
+    onlyFavorites = false,
+    toggleOnlyFavorites,
   } = useProductsContext();
   const [searchValue, setSearchValue] = useState(filter ?? "");
 
@@ -106,14 +112,37 @@ export const SearchBar = () => {
       >
         <p aria-live="polite">
           <motion.span
-            key={resultsCount}
+            key={totalProducts}
             initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
           >
-            {resultsCount} productos
+            {totalProducts} productos
           </motion.span>
         </p>
+        {toggleOnlyFavorites && (
+          <button
+            type="button"
+            className={`chip chip--favorites${onlyFavorites ? " chip--active" : ""}`}
+            aria-pressed={onlyFavorites}
+            onClick={toggleOnlyFavorites}
+          >
+            ♥ Favoritos
+          </button>
+        )}
+        {setSortBy && (
+          <select
+            className="sort-select"
+            aria-label="Ordenar productos"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as ProductSortOption)}
+          >
+            <option value="relevance">Relevancia</option>
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+            <option value="rating-desc">Mejor calificación</option>
+          </select>
+        )}
         <label className="search">
           <span aria-hidden="true">🔎</span>
           <input

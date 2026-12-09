@@ -1,3 +1,7 @@
+import type { ProductsActions } from "@/context/productsActions";
+
+export type ProductSortOption = "relevance" | "price-asc" | "price-desc" | "rating-desc";
+
 export interface Product {
   id: number
   titulo: string
@@ -29,7 +33,7 @@ export type ProductsAction =
   | { type: 'INCREASE_FROM_CART'; payload: number }
   | { type: 'DECREASE_FROM_CART'; payload: number }
   | { type: 'REMOVE_FROM_CART'; payload: number }
-  | { type: 'CLEAR_CART'; payload: undefined };
+  | { type: 'CLEAR_CART' };
 
 export interface ProductContextType extends ProductsState {
   toggleFavorite: (id: number) => void
@@ -46,33 +50,24 @@ export interface ProductContextType extends ProductsState {
   nextPage: () => void
   prevPage: () => void
   error: string | null
-  filteredResults: Product[]
-  resultsCount: number
   addToCart: (product: Product) => void
   decreaseFromCart: (id: number) => void
   clearCart: () => void
   toggleCart: () => void
   isCartOpen: boolean
   removeFromCart: (id: number) => void
+  sortBy?: ProductSortOption
+  setSortBy?: (sort: ProductSortOption) => void
+  onlyFavorites?: boolean
+  toggleOnlyFavorites?: () => void
 };
-
-export interface ProductsActions {
-  setLoading: (loading: boolean) => void;
-  setProducts: (products: Product[], initializeFavorites?: boolean) => void;
-  restorePersistedState: (payload: { favorites: number[]; cart: CartItem[] }) => void;
-  setFavorite: (id: number) => void;
-  addToCart: (product: Product) => void;
-  increaseFromCart: (id: number) => void;
-  decreaseFromCart: (id: number) => void;
-  removeFromCart: (id: number) => void;
-  clearCart: () => void;
-}
 
 export interface UseStorePersistenceProps {
   favorites: number[];
   cart: CartItem[];
   actions: Pick<ProductsActions, "restorePersistedState">;
   productsLoaded: boolean;
+  catalogEnabled?: boolean;
 }
 
 export interface UseProductsCatalogProps {
@@ -85,5 +80,8 @@ export interface UseProductsCatalogProps {
   actions: Pick<ProductsActions, "setLoading" | "setProducts">;
   productsPerPage?: number;
   onProductsLoaded?: () => void;
+  enabled?: boolean;
+  sortBy?: ProductSortOption;
+  favoriteIds?: number[];
 }
 

@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { Title } from "@/components/Title";
+import { Title } from "@/components/layout/Title";
 
 describe("Title", () => {
   it("renders the store hero heading and description", () => {

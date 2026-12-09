@@ -1,54 +1,48 @@
-# Global Think Challenge Web
+# Global Think Store
 
-Tienda de productos informáticos para la entrevista técnica.
+E-commerce de productos de tecnología construido con **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Motion** y **Jest + Testing Library**.
+
+## Características principales
+
+- **Catálogo con filtros y paginación sincronizados con la URL:** búsqueda con debounce, filtro por categoría, filtro de favoritos (`♥ Favoritos`) y ordenamiento por relevancia, precio y calificación.
+- **Detalle de producto con Server Components (SSR):** carga directa en el servidor, metadata dinámica por producto (`generateMetadata`), estado de carga (`loading.tsx`) y 404 HTTP real (`not-found.tsx`).
+- **Carrito persistente:** drawer animado con cálculo de subtotal en tiempo real, contador de unidades totales y persistencia en `localStorage`.
+- **Checkout completo:** stepper de 3 pasos (*Carrito → Datos y pago → Confirmación*), validación de formulario, selección de método de pago (Tarjeta, Mercado Pago, Transferencia), cupones de descuento (`DESC10`) y generación de número de orden.
+- **Tema claro / oscuro y accesibilidad:** preferencias persistidas en `localStorage`, soporte de `prefers-reduced-motion`, atributos ARIA y navegación semántica con `<Link>`.
+- **Calidad automatizada:** suite de tests unitarios e integración con Jest + React Testing Library y pipeline de CI en GitHub Actions.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  Browser["Browser (Client Components: SearchBar, Cart, Checkout)"] -->|SSR + Prefetch| NextServer["Next.js 15 App Router (Server Components: /detail/[id])"]
+  Browser -->|REST / JSON| API["API / JSON Server (:3001)"]
+  NextServer -->|getProductById| API
+  Browser <-->|Cart & Favorites| Storage["localStorage"]
+```
+
+## Decisiones técnicas destacadas
+
+- **Server Components en `/detail/[id]`:** evita el waterfall cliente (`useEffect`), habilita SEO dinámico por producto y responde HTTP 404 reales ante IDs inexistentes.
+- **Navegación con `<Link>`:** habilita prefetch automático en Next.js, apertura en nueva pestaña y rastreo SEO.
+- **Separación de estado y hooks:** `ProductsContext` delega lógica en `productsReducer`, `useProductFilters`, `useProductsCatalog` y `useStorePersistence` para facilitar el testeo aislado.
+- **Formateo de moneda centralizado:** uso de `Intl.NumberFormat` en todo el catálogo, carrito y checkout.
 
 ## Requisitos previos
 
-Antes de comenzar, asegurate de tener instalado en tu máquina:
+- [Node.js](https://nodejs.org/) v20+ (LTS)
+- `npm`
 
-- [Node.js](https://nodejs.org/) (versión recomendada LTS)
-- Un gestor de paquetes: `npm`, `yarn`, `pnpm` o `bun`
+## Instalación y ejecución local
 
-## Instalación
-
-Cloná este repositorio en tu equipo y accedé al directorio del proyecto:
+Cloná el repositorio:
 
 ```bash
-git clone <URL_DEL_REPOSITORIO>
+git clone https://github.com/NazarenoCarlesso/global-think-challenge-web.git
 cd global-think-challenge-web
 ```
 
-Luego instalá las dependencias:
-
-```bash
-npm install
-# o
-yarn install
-# o
-pnpm install
-# o
-bun install
-```
-
-## Levantar el proyecto
-
-Para iniciar el servidor de desarrollo, ejecutá:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Una vez que el servidor esté corriendo, abrí tu navegador en [http://localhost:3000](http://localhost:3000).
-
-### API local
-
-Para iniciar la API de productos, ejecutá en otra terminal:
+### 1. Levantar la API local
 
 ```bash
 cd backend
@@ -56,28 +50,38 @@ npm install
 npm start
 ```
 
-La colección de productos queda disponible en [http://localhost:3001/products](http://localhost:3001/products) y las categorías en [http://localhost:3001/categories](http://localhost:3001/categories). Para consultar páginas de 8 productos, usá `http://localhost:3001/products?_page=1&_per_page=8`; json-server devuelve `data`, `pages` e `items` junto con los enlaces de navegación. También se pueden combinar filtros, por ejemplo `http://localhost:3001/products?_page=1&_per_page=8&titulo:contains=Canon&categoria=Electr%C3%B3nica`.
+La API queda disponible en `http://localhost:3001/products` y `http://localhost:3001/categories`.
 
-El backend muestra al iniciar los enlaces directos a cada endpoint. También registra cada petición con colores, método, ruta, código HTTP y duración, con una separación visual entre el mensaje de inicio y los logs.
+### 2. Levantar el Frontend
 
-En desarrollo local, el frontend toma la URL de json-server desde `NEXT_PUBLIC_API_URL`. Para un despliegue estático en Vercel, configurá `NEXT_PUBLIC_PRODUCTS_DATA_URL` con la URL pública de un `db.json`; por ejemplo: `https://raw.githubusercontent.com/NazarenoCarlesso/global-think-challenge-web/refs/heads/main/backend/db.json`. En ese modo el frontend descarga el JSON una vez y resuelve filtros, categorías y paginación en el navegador, sin necesitar un servidor json-server. Si ambas variables están definidas, la fuente JSON estática tiene prioridad. En Vercel, configurá la variable antes del build y volvé a desplegar.
+En otra terminal:
 
-Los favoritos y el carrito se guardan en el `localStorage` del navegador para conservarse al recargar la página.
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
 
-### Deploy en Vercel
+Abrí [http://localhost:3000](http://localhost:3000) en tu navegador.
 
-![Vercel Deploy](https://deploy-badge.vercel.app/vercel/reactions-demo)
+> **Despliegue estático en Vercel:** configurá `NEXT_PUBLIC_PRODUCTS_DATA_URL` apuntando al `db.json` público para resolver el catálogo sin servidor `json-server` adicional.
 
-## Screenshots
+## Scripts de calidad (Frontend)
 
-![Screenshot_1](./screenshots/Screenshot_1.png)
+```bash
+cd frontend
+npx tsc --noEmit     # Verificación de tipos
+npm run lint         # ESLint
+npm test             # Suite de tests (Jest + Testing Library)
+npm run build        # Build de producción
+```
 
-![Screenshot_2](./screenshots/Screenshot_2.png)
+## Capturas
 
-![Screenshot_3](./screenshots/Screenshot_3.png)
-
-![Screenshot_4](./screenshots/Screenshot_4.png)
-
-![Screenshot_5](./screenshots/Screenshot_5.png)
-
-![Screenshot_6](./screenshots/Screenshot_6.png)
+![Catálogo vista 1](./screenshots/screenshot_1.png)
+![Catálogo vista 2](./screenshots/screenshot_2.png)
+![Detalle de producto](./screenshots/screenshot_3.png)
+![Carrito de compras](./screenshots/screenshot_4.png)
+![Tema oscuro](./screenshots/screenshot_5.png)
+![Vista responsive](./screenshots/screenshot_6.png)
