@@ -4,6 +4,16 @@ import { ProductsContext } from "@/context/ProductsContext";
 import { CartItem, ProductContextType } from "@/interfaces";
 import Checkout from "@/app/checkout/page";
 
+jest.mock("@/services", () => ({
+  createOrder: jest.fn(async (payload) => ({
+    orderNumber: "GT-123456",
+    email: payload.email,
+    total: 1049.98,
+    itemsCount: 2,
+    paymentMethod: payload.paymentMethod,
+  })),
+}));
+
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn() }),
 }));
@@ -71,7 +81,7 @@ describe("Checkout page", () => {
     expect(screen.getByRole("button", { name: "Pagar $944.98" })).toBeInTheDocument();
   });
 
-  it("validates required fields and completes the order when valid", () => {
+  it("validates required fields and completes the order when valid", async () => {
     const clearCart = jest.fn();
     renderCheckout({ cart: sampleCart, clearCart });
 
@@ -89,7 +99,7 @@ describe("Checkout page", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Pagar $1,049.98" }));
 
-    expect(screen.getByRole("heading", { name: "¡Compra confirmada!" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "¡Compra confirmada!" })).toBeInTheDocument();
     expect(screen.getByText("ana@correo.com")).toBeInTheDocument();
     expect(clearCart).toHaveBeenCalledTimes(1);
   });

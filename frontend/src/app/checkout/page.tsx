@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useProductsContext } from "@/hooks";
+import { createOrder } from "@/services";
 import {
   CheckoutConfirmation,
   CheckoutFormErrors,
@@ -42,13 +43,14 @@ export default function Checkout() {
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponFeedback, setCouponFeedback] = useState<string | null>(null);
   const [errors, setErrors] = useState<CheckoutFormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<ConfirmedOrder | null>(null);
 
   const subtotal = cart.reduce((sum, item) => sum + item.precio * item.quantity, 0);
   const discountRate = appliedCoupon ? VALID_COUPONS[appliedCoupon] ?? 0 : 0;
   const discountAmount = subtotal * discountRate;
   const total = Math.max(0, subtotal - discountAmount);
-  const totalUnits = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const updateField = (field: keyof CheckoutFormState, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -98,19 +100,37 @@ export default function Checkout() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (cart.length === 0 || !validate()) return;
+    if (cart.length === 0 || isSubmitting || !validate()) return;
 
-    const orderNumber = `GT-${Math.floor(100000 + Math.random() * 900000)}`;
-    setConfirmedOrder({
-      orderNumber,
-      email: form.email.trim(),
-      total,
-      itemsCount: totalUnits,
-      paymentMethod,
-    });
-    clearCart();
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const order = await createOrder({
+        email: form.email.trim(),
+        firstName: form.firstName.trim(),
+        lastName: form.lastName.trim(),
+        address: form.address.trim(),
+        city: form.city.trim(),
+        postalCode: form.postalCode.trim(),
+        paymentMethod,
+        couponCode: appliedCoupon ?? undefined,
+        items: cart.map((item) => ({
+          productId: item.id,
+          quantity: item.quantity,
+        })),
+      });
+      setConfirmedOrder(order);
+      clearCart();
+    } catch (err: unknown) {
+      setSubmitError(
+        err instanceof Error ? err.message : "No se pudo procesar tu pedido. Intentá nuevamente."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -238,6 +258,11 @@ export default function Checkout() {
               errors={errors}
               onUpdateField={updateField}
             />
+            {submitError && (
+              <p className="checkout__error" role="alert">
+                {submitError}
+              </p>
+            )}
           </div>
 
           <CheckoutSummary
