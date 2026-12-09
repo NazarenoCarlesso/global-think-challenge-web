@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, ReactNode, useCallback, useMemo, useReducer, useState } from "react";
+import { usePathname } from "next/navigation";
 import { PRODUCTS_INITIAL_STATE } from "@/constants";
 import { Product, ProductContextType, ProductSortOption } from "@/interfaces";
 import { productsReducer } from "./productsReducer";
@@ -18,14 +19,15 @@ import {
 export const ProductsContext = createContext<ProductContextType | null>(null);
 
 export const ProductsProvider = ({ children }: { children: ReactNode }) => {
+  const pathname = usePathname();
+  const isCatalogRoute = !pathname || pathname === "/";
   const [state, dispatch] = useReducer(productsReducer, PRODUCTS_INITIAL_STATE);
   const actions = useMemo(() => createProductsActions(dispatch), [dispatch]);
 
   const [productsLoaded, setProductsLoaded] = useState(false);
-  const [sortBy, setSortBy] = useState<ProductSortOption>("relevance");
+  const [sortBy, setSortByState] = useState<ProductSortOption>("relevance");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const markProductsLoaded = useCallback(() => setProductsLoaded(true), []);
-  const toggleOnlyFavorites = useCallback(() => setOnlyFavorites((prev) => !prev), []);
 
   const {
     isCartOpen,
@@ -37,6 +39,7 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
     cart: state.cart,
     actions,
     productsLoaded,
+    catalogEnabled: isCatalogRoute,
   });
 
   const {
@@ -46,14 +49,28 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
     filtersReady,
     nextPage: advancePage,
     prevPage: regressPage,
+    resetPage,
     changeSearchTerm,
     selectCategory,
     clearFilters: clearUrlFilters,
   } = useProductFilters();
 
+  const setSortBy = useCallback(
+    (nextSort: ProductSortOption) => {
+      resetPage();
+      setSortByState(nextSort);
+    },
+    [resetPage]
+  );
+
+  const toggleOnlyFavorites = useCallback(() => {
+    resetPage();
+    setOnlyFavorites((prev) => !prev);
+  }, [resetPage]);
+
   const clearFilters = useCallback(() => {
     clearUrlFilters();
-    setSortBy("relevance");
+    setSortByState("relevance");
     setOnlyFavorites(false);
   }, [clearUrlFilters]);
 
@@ -71,107 +88,135 @@ export const ProductsProvider = ({ children }: { children: ReactNode }) => {
     hasStoredFavorites,
     actions,
     onProductsLoaded: markProductsLoaded,
+    enabled: isCatalogRoute,
+    sortBy,
+    favoriteIds: onlyFavorites ? state.favorites : undefined,
   });
 
-  const nextPage = () => advancePage(totalPages);
-  const prevPage = () => regressPage();
+  const nextPage = useCallback(() => advancePage(totalPages), [advancePage, totalPages]);
+  const prevPage = useCallback(() => regressPage(), [regressPage]);
 
-  const toggleFavorite = (id: number) => {
-    const isFavorite = state.favorites.includes(id);
-    actions.setFavorite(id);
+  const toggleFavorite = useCallback(
+    (id: number) => {
+      const isFavorite = state.favorites.includes(id);
+      actions.setFavorite(id);
 
-    if (isFavorite) notifyFavoriteRemoved();
-    else notifyFavoriteAdded();
-  };
+      if (isFavorite) notifyFavoriteRemoved();
+      else notifyFavoriteAdded();
+    },
+    [state.favorites, actions]
+  );
 
-  const addToCart = (product: Product) => {
-    const index = state.cart.findIndex(item => item.id === product.id);
+  const addToCart = useCallback(
+    (product: Product) => {
+      const index = state.cart.findIndex((item) => item.id === product.id);
 
-    notifyProductAddedToCart();
+      notifyProductAddedToCart();
 
-    if (index === -1) {
-      return actions.addToCart(product);
-    }
+      if (index === -1) {
+        return actions.addToCart(product);
+      }
 
-    return actions.increaseFromCart(product.id);
-  };
+      return actions.increaseFromCart(product.id);
+    },
+    [state.cart, actions]
+  );
 
-  const decreaseFromCart = (id: number) => {
-    const index = state.cart.findIndex(item => item.id === id);
+  const decreaseFromCart = useCallback(
+    (id: number) => {
+      const index = state.cart.findIndex((item) => item.id === id);
 
-    if (index === -1) { return null; }
+      if (index === -1) return null;
 
-    const cartItem = state.cart[index];
-    if (cartItem.quantity === 1) {
-      notifyProductRemovedFromCart(cartItem.titulo);
-      return actions.removeFromCart(id);
-    }
+      const cartItem = state.cart[index];
+      if (cartItem.quantity === 1) {
+        notifyProductRemovedFromCart(cartItem.titulo);
+        return actions.removeFromCart(id);
+      }
 
-    notifyProductUnitDecreased(cartItem.titulo);
-    return actions.decreaseFromCart(id);
-  };
+      notifyProductUnitDecreased(cartItem.titulo);
+      return actions.decreaseFromCart(id);
+    },
+    [state.cart, actions]
+  );
 
-  const removeFromCart = (id: number) => {
-    const item = state.cart.find(cartItem => cartItem.id === id);
-    if (!item) return;
+  const removeFromCart = useCallback(
+    (id: number) => {
+      const item = state.cart.find((cartItem) => cartItem.id === id);
+      if (!item) return;
 
-    notifyProductRemovedFromCart(item.titulo);
-    actions.removeFromCart(id);
-  };
+      notifyProductRemovedFromCart(item.titulo);
+      actions.removeFromCart(id);
+    },
+    [state.cart, actions]
+  );
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     if (state.cart.length === 0) return;
 
     actions.clearCart();
     notifyCartCleared();
-  };
+  }, [state.cart.length, actions]);
 
-  const displayedProducts = useMemo(() => {
-    const base = onlyFavorites
-      ? state.products.filter((product) => state.favorites.includes(product.id))
-      : state.products;
-
-    if (sortBy === "relevance") return base;
-
-    return [...base].sort((a, b) => {
-      if (sortBy === "price-asc") return a.precio - b.precio;
-      if (sortBy === "price-desc") return b.precio - a.precio;
-      return b.rating - a.rating;
-    });
-  }, [state.products, state.favorites, onlyFavorites, sortBy]);
+  const contextValue = useMemo<ProductContextType>(
+    () => ({
+      ...state,
+      toggleFavorite,
+      filter,
+      hasLoadedProducts: productsLoaded,
+      changeSearchTerm,
+      selectCategory,
+      clearFilters,
+      categoryFilter,
+      categories,
+      currentPage,
+      totalPages,
+      totalProducts,
+      nextPage,
+      prevPage,
+      error,
+      addToCart,
+      decreaseFromCart,
+      clearCart,
+      isCartOpen,
+      toggleCart,
+      removeFromCart,
+      sortBy,
+      setSortBy,
+      onlyFavorites,
+      toggleOnlyFavorites,
+    }),
+    [
+      state,
+      toggleFavorite,
+      filter,
+      productsLoaded,
+      changeSearchTerm,
+      selectCategory,
+      clearFilters,
+      categoryFilter,
+      categories,
+      currentPage,
+      totalPages,
+      totalProducts,
+      nextPage,
+      prevPage,
+      error,
+      addToCart,
+      decreaseFromCart,
+      clearCart,
+      isCartOpen,
+      toggleCart,
+      removeFromCart,
+      sortBy,
+      setSortBy,
+      onlyFavorites,
+      toggleOnlyFavorites,
+    ]
+  );
 
   return (
-    <ProductsContext.Provider
-      value={{
-        ...state,
-        toggleFavorite,
-        filter,
-        hasLoadedProducts: productsLoaded,
-        changeSearchTerm,
-        selectCategory,
-        clearFilters,
-        categoryFilter,
-        categories,
-        currentPage,
-        totalPages,
-        totalProducts,
-        nextPage,
-        prevPage,
-        error,
-        filteredResults: displayedProducts,
-        resultsCount: onlyFavorites ? displayedProducts.length : totalProducts,
-        addToCart,
-        decreaseFromCart,
-        clearCart,
-        isCartOpen,
-        toggleCart,
-        removeFromCart,
-        sortBy,
-        setSortBy,
-        onlyFavorites,
-        toggleOnlyFavorites,
-      }}
-    >
+    <ProductsContext.Provider value={contextValue}>
       {children}
     </ProductsContext.Provider>
   );

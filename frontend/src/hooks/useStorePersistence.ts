@@ -9,6 +9,7 @@ export const useStorePersistence = ({
   cart,
   actions,
   productsLoaded,
+  catalogEnabled = true,
 }: UseStorePersistenceProps) => {
   const [isCartOpen, setCartOpen] = useState<boolean>(false);
   const [persistenceReady, setPersistenceReady] = useState(false);
@@ -31,7 +32,7 @@ export const useStorePersistence = ({
   }, [actions]);
 
   useEffect(() => {
-    if (!persistenceReady || !productsLoaded) return;
+    if (!persistenceReady || (catalogEnabled && !productsLoaded)) return;
 
     try {
       writePersistedStoreState(window.localStorage, {
@@ -42,7 +43,7 @@ export const useStorePersistence = ({
     } catch (saveError) {
       console.error("No se pudo guardar favoritos y carrito:", saveError);
     }
-  }, [persistenceReady, productsLoaded, favorites, cart, isCartOpen]);
+  }, [persistenceReady, catalogEnabled, productsLoaded, favorites, cart, isCartOpen]);
 
   const toggleCart = useCallback(() => setCartOpen((prev) => !prev), []);
 

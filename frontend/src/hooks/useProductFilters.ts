@@ -59,6 +59,10 @@ export const useProductFilters = () => {
     setCategoryFilterState(undefined);
   }, []);
 
+  const resetPage = useCallback(() => {
+    setCurrentPage(1);
+  }, []);
+
   return {
     currentPage,
     filter,
@@ -66,6 +70,7 @@ export const useProductFilters = () => {
     filtersReady,
     nextPage,
     prevPage,
+    resetPage,
     changeSearchTerm,
     selectCategory,
     clearFilters,

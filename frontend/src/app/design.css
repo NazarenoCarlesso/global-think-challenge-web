@@ -319,37 +319,6 @@ button:focus-visible, input:focus-visible {
 .empty-state .empty-state__hint { font-size: 14px; }
 .empty-state__clear { margin-top: 4px; }
 
-/* ---------- Checkout ---------- */
-
-.checkout__container {
-  display: flex;
-  gap: 28px;
-  flex-wrap: wrap;
-  align-items: flex-start;
-}
-
-.checkout__form {
-  flex: 1 1 560px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.checkout__summary {
-  flex: 0 1 400px;
-  min-width: 300px;
-  position: sticky;
-  top: 20px;
-}
-
-.checkout__section {
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 24px;
-  box-shadow: var(--shadow);
-}
-
 /* ---------- Animaciones ---------- */
 
 @keyframes card-shimmer {

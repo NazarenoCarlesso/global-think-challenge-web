@@ -10,7 +10,7 @@ import { formatCurrency } from "@/utils"
 
 export const ProductsList = () => {
   const {
-    filteredResults: products,
+    products,
     loading,
     hasLoadedProducts,
     favorites,

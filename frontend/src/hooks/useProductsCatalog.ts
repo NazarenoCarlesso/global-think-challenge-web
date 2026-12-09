@@ -15,6 +15,9 @@ export const useProductsCatalog = ({
   actions,
   productsPerPage = PRODUCTS_PER_PAGE,
   onProductsLoaded,
+  enabled = true,
+  sortBy,
+  favoriteIds,
 }: UseProductsCatalogProps) => {
   const [totalPages, setTotalPages] = useState(1);
   const [totalProducts, setTotalProducts] = useState(0);
@@ -25,6 +28,8 @@ export const useProductsCatalog = ({
   onProductsLoadedRef.current = onProductsLoaded;
 
   useEffect(() => {
+    if (!enabled) return;
+
     let active = true;
 
     getCategories()
@@ -39,16 +44,24 @@ export const useProductsCatalog = ({
     return () => {
       active = false;
     };
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
-    if (!persistenceReady || !filtersReady) return;
+    if (!enabled || !persistenceReady || !filtersReady) return;
 
     let active = true;
     actions.setLoading(true);
     setError(null);
 
-    getProducts(currentPage, productsPerPage, filter?.trim(), categoryFilter)
+    const hasOptions = (sortBy && sortBy !== "relevance") || favoriteIds !== undefined;
+    const request = hasOptions
+      ? getProducts(currentPage, productsPerPage, filter?.trim(), categoryFilter, {
+          ...(sortBy && sortBy !== "relevance" ? { sortBy } : {}),
+          ...(favoriteIds !== undefined ? { favoriteIds } : {}),
+        })
+      : getProducts(currentPage, productsPerPage, filter?.trim(), categoryFilter);
+
+    request
       .then((result) => {
         if (!active) return;
         actions.setProducts(result.data, !hasStoredFavorites);
@@ -66,6 +79,7 @@ export const useProductsCatalog = ({
       active = false;
     };
   }, [
+    enabled,
     currentPage,
     filter,
     categoryFilter,
@@ -74,6 +88,8 @@ export const useProductsCatalog = ({
     hasStoredFavorites,
     actions,
     productsPerPage,
+    sortBy,
+    favoriteIds,
   ]);
 
   return {

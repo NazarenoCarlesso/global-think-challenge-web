@@ -74,7 +74,6 @@ describe("productsActions action creators", () => {
   it("creates CLEAR_CART action", () => {
     expect(productsActions.clearCart()).toEqual({
       type: "CLEAR_CART",
-      payload: undefined,
     });
   });
 });
@@ -110,7 +109,7 @@ describe("createProductsActions bound dispatcher", () => {
     expect(dispatch).toHaveBeenCalledWith({ type: "REMOVE_FROM_CART", payload: 2 });
 
     actions.clearCart();
-    expect(dispatch).toHaveBeenCalledWith({ type: "CLEAR_CART", payload: undefined });
+    expect(dispatch).toHaveBeenCalledWith({ type: "CLEAR_CART" });
 
     actions.restorePersistedState({ favorites: [], cart: [] });
     expect(dispatch).toHaveBeenCalledWith({

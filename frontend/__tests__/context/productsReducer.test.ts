@@ -225,8 +225,8 @@ describe('productsReducer', () => {
       ...initialState,
       cart: [{ ...MOCK_PRODUCT, quantity: 1 }]
     };
-    const action = { type: 'CLEAR_CART', payload: undefined };
-    const newState = productsReducer(stateWithCart, action as ProductsAction);
+    const action: ProductsAction = { type: 'CLEAR_CART' };
+    const newState = productsReducer(stateWithCart, action);
     expect(newState.cart).toEqual([]);
   });
 });

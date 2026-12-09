@@ -60,7 +60,6 @@ describe('ProductsList', () => {
     const mockContext: ProductContextType = {
       products: [],
       cart: [],
-      filteredResults: [],
       loading: true,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -78,7 +77,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -102,7 +100,6 @@ describe('ProductsList', () => {
     const mockContext: ProductContextType = {
       products: [],
       cart: [],
-      filteredResults: [],
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -120,7 +117,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -144,7 +140,6 @@ describe('ProductsList', () => {
     const mockContext: ProductContextType = {
       products: [],
       cart: [],
-      filteredResults: [],
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -161,7 +156,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: "Fallo de red",
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -183,9 +177,8 @@ describe('ProductsList', () => {
   // Test 3: Renderiza la lista de productos correctamente
   it('should render the list of products correctly', () => {
     const mockContext: ProductContextType = {
-      products: [],
+      products: mockProducts,
       cart: [],
-      filteredResults: mockProducts,
       loading: false,
       favorites: [1], // Simula un producto favorito
       toggleFavorite: jest.fn(),
@@ -203,7 +196,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -234,9 +226,8 @@ describe('ProductsList', () => {
   // Test 4: Verifica que el título del producto sea un enlace al detalle
   it('should render a link to the product detail page', () => {
     const mockContext: ProductContextType = {
-      products: [],
+      products: mockProducts,
       cart: [],
-      filteredResults: mockProducts,
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -254,7 +245,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -276,9 +266,8 @@ describe('ProductsList', () => {
   it("should request the previous page when the previous button is clicked", () => {
     const prevPage = jest.fn();
     const mockContext: ProductContextType = {
-      products: [],
+      products: mockProducts,
       cart: [],
-      filteredResults: mockProducts,
       loading: false,
       favorites: [],
       toggleFavorite: jest.fn(),
@@ -295,7 +284,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage,
       error: null,
-      resultsCount: 20,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),
@@ -319,9 +307,8 @@ describe('ProductsList', () => {
   it('should call toggleFavorite with the correct product ID when favorite button is clicked', () => {
     const mockToggleFavorite = jest.fn();
     const mockContext: ProductContextType = {
-      products: [],
+      products: mockProducts,
       cart: [],
-      filteredResults: mockProducts,
       loading: false,
       favorites: [],
       toggleFavorite: mockToggleFavorite,
@@ -339,7 +326,6 @@ describe('ProductsList', () => {
       nextPage: jest.fn(),
       prevPage: jest.fn(),
       error: null,
-      resultsCount: 0,
       addToCart: jest.fn(),
       decreaseFromCart: jest.fn(),
       clearCart: jest.fn(),

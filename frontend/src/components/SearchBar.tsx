@@ -13,7 +13,7 @@ export const SearchBar = () => {
     changeSearchTerm,
     selectCategory,
     categoryFilter,
-    resultsCount,
+    totalProducts,
     error,
     sortBy = "relevance",
     setSortBy,
@@ -111,12 +111,12 @@ export const SearchBar = () => {
       >
         <p aria-live="polite">
           <motion.span
-            key={resultsCount}
+            key={totalProducts}
             initial={{ opacity: 0, y: 3 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
           >
-            {resultsCount} productos
+            {totalProducts} productos
           </motion.span>
         </p>
         {toggleOnlyFavorites && (
